@@ -12,6 +12,8 @@ export interface AnalysisResult {
   stride_report: Record<string, string[]>;
   mitre_report: Record<string, string[]>;
   owasp_report: Record<string, string[]>;
+  rag_analysis?: string;
+  image_path?: string;
 }
 
 export async function uploadImage(file: File): Promise<AnalysisResult> {

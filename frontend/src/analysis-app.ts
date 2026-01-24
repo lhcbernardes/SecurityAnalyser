@@ -20,61 +20,105 @@ export class AnalysisApp extends LitElement {
     :host {
       display: block;
       min-height: 100vh;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      padding: 0;
-      box-sizing: border-box;
+      background: #f0f2f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #1a202c;
+      padding-bottom: 3rem;
     }
 
-    .card {
-      background: transparent;
-      box-shadow: none;
-      width: 100%;
-      max-width: none;
-      padding: 2rem;
-      box-sizing: border-box;
-      text-align: center;
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    header {
+      background: white;
+      padding: 1.5rem 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    .header-content {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
     h1 {
-      color: #2d3748;
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      font-weight: 700;
-    }
-
-    h2 {
-      color: #4a5568;
+      margin: 0;
       font-size: 1.5rem;
-      margin-bottom: 2rem;
-      font-weight: 500;
+      color: #2d3748;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    h1::before {
+      content: "🛡️";
+      font-size: 1.8rem;
     }
 
-    .upload-box {
-      border: 3px dashed #cbd5e0;
-      border-radius: 12px;
-      padding: 4rem 2rem;
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(0,0,0,0.02);
+      transition: transform 0.2s;
+    }
+
+    .btn {
+      background: #3182ce;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
-      background: #f7fafc;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
     }
 
+    .btn:hover {
+      background: #2b6cb0;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+    .btn-secondary:hover { background: #cbd5e0; }
+
+    .upload-section {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    
+    .upload-box {
+      border: 2px dashed #cbd5e0;
+      border-radius: 16px;
+      padding: 3rem;
+      cursor: pointer;
+      background: #f7fafc;
+      transition: all 0.2s;
+      display: inline-block;
+      min-width: 300px;
+    }
     .upload-box:hover {
-      border-color: #4299e1;
+      border-color: #3182ce;
       background: #ebf8ff;
     }
-
+    
     .upload-icon {
-      font-size: 4rem;
-      color: #a0aec0;
+      font-size: 3rem;
+      display: block;
       margin-bottom: 1rem;
     }
 
@@ -82,146 +126,106 @@ export class AnalysisApp extends LitElement {
       display: none;
     }
 
-    .btn {
-      background: #4299e1;
-      color: white;
-      border: none;
-      padding: 12px 32px;
-      border-radius: 8px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-      margin-top: 2rem;
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+      align-items: start;
     }
 
-    .btn:hover {
-      background: #3182ce;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 6px rgba(66, 153, 225, 0.4);
+    @media(max-width: 900px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
     }
 
-    .btn-secondary {
-      background: #edf2f7;
-      color: #4a5568;
-    }
-
-    .btn-secondary:hover {
-      background: #e2e8f0;
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
     .preview-image {
-      max-width: 100%;
-      max-height: 400px;
-      border-radius: 8px;
-      margin-bottom: 2rem;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-
-    .loader {
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #4299e1;
-      border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      animation: spin 1s linear infinite;
-      margin: 2rem auto;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .results-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 3fr;
-      gap: 2rem;
-      text-align: left;
       width: 100%;
-      margin-top: 2rem;
+      border-radius: 12px;
+      margin-bottom: 0;
+      display: block;
+      border: 1px solid #e2e8f0;
     }
 
-    @media (max-width: 1000px) {
-      .results-grid {
-        grid-template-columns: 1fr;
-      }
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
     }
 
-    .flaw-item {
-      background: #fff5f5;
-      border-left: 4px solid #f56565;
-      padding: 1rem;
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #718096;
+      font-weight: 700;
       margin-bottom: 1rem;
-      border-radius: 0 8px 8px 0;
-      color: #c53030;
+      display: block;
+    }
+
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .detection-tag {
-      display: inline-block;
-      background: #ebf8ff;
-      color: #2c5282;
-      padding: 0.5rem 1rem;
-      border-radius: 20px;
-      margin: 0.25rem;
-      font-weight: 500;
-      font-size: 0.9rem;
-    }
-    
-    .error-msg {
-        color: #e53e3e;
-        font-size: 1.2rem;
-        margin-bottom: 2rem;
-    }
-    .stride-category {
-      background: #f7fafc;
-      border-radius: 8px;
-      padding: 1rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .stride-title {
-      font-weight: 700;
-      color: #4a5568;
-      margin-bottom: 0.5rem;
+      background: #eff6ff;
+      color: #2b6cb0;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
       display: flex;
       align-items: center;
+      gap: 0.4rem;
     }
 
-    .stride-risk {
-      font-size: 0.9rem;
-      color: #e53e3e;
+    /* Severity Alerts */
+    .alert-box {
+      background: #fff5f5;
+      border-left: 4px solid #f56565;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+    .alert-title {
+      color: #c53030;
+      font-weight: 700;
+      font-size: 0.95rem;
       margin-bottom: 0.25rem;
-      padding-left: 1rem;
-      position: relative;
     }
-
-    .stride-risk::before {
-      content: "•";
+    .alert-desc {
       color: #e53e3e;
-      position: absolute;
-      left: 0;
+      font-size: 0.9rem;
     }
 
+    /* Accordions */
     details {
-      margin-bottom: 1rem;
+      background: white;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
+      margin-bottom: 1rem;
       overflow: hidden;
-      background: white;
     }
-
     summary {
-      background: #f7fafc;
-      padding: 1rem;
+      padding: 1rem 1.5rem;
       cursor: pointer;
       font-weight: 600;
-      color: #2d3748;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      list-style: none; /* Hide default triangle */
+      background: #f8fafc;
+      transition: background 0.2s;
     }
-
+    summary:hover { background: #f1f5f9; }
+    
     summary::-webkit-details-marker {
       display: none;
     }
@@ -237,42 +241,79 @@ export class AnalysisApp extends LitElement {
     details[open] summary::after {
       transform: rotate(45deg);
     }
+    
+    .report-badge {
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      color: #64748b;
+    }
+    .report-badge.danger {
+      background: #fee2e2;
+      color: #ef4444;
+    }
 
     .details-content {
-      padding: 1rem;
-      background: white;
+      padding: 1.5rem;
       border-top: 1px solid #e2e8f0;
+      line-height: 1.6;
+      color: #4a5568;
+    }
+
+    ul.clean-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    ul.clean-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    ul.clean-list li:last-child { border-bottom: none; }
+
+    /* RAG Box */
+    .rag-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+    .rag-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      color: #0369a1;
+      font-weight: 700;
+    }
+    .rag-content {
+      color: #334155;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    
+    .loader {
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #3182ce;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 2rem auto;
+    }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    
+    .error-msg {
+        color: #e53e3e;
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
     }
   `;
 
-  private renderReportSection(title: string, report: Record<string, string[]> | undefined) {
-    if (!report) return null;
-    
-    const hasIssues = Object.values(report).some(r => r.length > 0);
-    const riskCount = Object.values(report).reduce((acc, curr) => acc + curr.length, 0);
-    
-    return html`
-      <details ?open=${hasIssues}>
-        <summary>
-          <span>${title} ${hasIssues ? html`<span style="color: #e53e3e; font-size: 0.8rem; margin-left: 0.5rem;">(${riskCount} riscos)</span>` : ''}</span>
-        </summary>
-        <div class="details-content">
-          ${Object.entries(report).map(([category, risks]) => {
-            if (risks.length === 0) return null;
-            return html`
-              <div class="stride-category">
-                <div class="stride-title">${category}</div>
-                ${risks.map(risk => html`<div class="stride-risk">${risk}</div>`)}
-              </div>
-            `;
-          })}
-          ${!hasIssues
-            ? html`<div style="color: #38a169; padding: 0.5rem;">✅ Nenhuma ameaça detectada nesta categoria.</div>` 
-            : ''}
-        </div>
-      </details>
-    `;
-  }
+
 
   private async handleFileChange(e: Event) {
     const input = e.target as HTMLInputElement;
@@ -303,14 +344,20 @@ export class AnalysisApp extends LitElement {
   }
 
   render() {
+    // If state is success, we render the full dashboard without the centered card wrapper
+    if (this.state === "success") {
+      return this.renderSuccess();
+    }
+
+    // For other states (upload, analysis, error), use the centered card
     return html`
-      <div class="card">
-        <h1>Security Arch Analysis</h1>
-        
-        ${this.state === "upload" ? this.renderUpload() :
-          this.state === "analyzing" ? this.renderAnalyzing() :
-          this.state === "success" ? this.renderSuccess() :
-          this.renderError()}
+      <div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 100vh;">
+        <div class="card" style="max-width: 600px;">
+          <h1>Security Analyser</h1>
+          ${this.state === "upload" ? this.renderUpload() :
+            this.state === "analyzing" ? this.renderAnalyzing() :
+            this.renderError()}
+        </div>
       </div>
     `;
   }
@@ -320,8 +367,8 @@ export class AnalysisApp extends LitElement {
       <h2>Upload a system diagram to detect security flaws</h2>
       <label class="upload-box">
         <input type="file" class="file-input" accept="image/*" @change=${this.handleFileChange} />
-        <div class="upload-icon">📁</div>
-        <p>Click to browse or drag & drop</p>
+        <span class="upload-icon">📁</span>
+        <p style="margin: 0; font-weight: 500; font-size: 1.1rem;">Click to browse or drag & drop</p>
         <p style="font-size: 0.9rem; color: #a0aec0; margin-top: 0.5rem">Supports JPG, PNG</p>
       </label>
     `;
@@ -371,34 +418,55 @@ export class AnalysisApp extends LitElement {
 
   renderSuccess() {
     return html`
-      <h2>Análise Completa</h2>
-      ${this.imageUrl ? html`<img src=${this.imageUrl} class="preview-image" alt="Analyzed Diagram" />` : ''}
-      
-      <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
-        <button class="btn" @click=${this.reset}>Nova Análise</button>
-        <button class="btn btn-secondary" @click=${this.downloadReport}>📄 Baixar Relatório PDF</button>
-      </div>
+      <header>
+        <div class="container header-content">
+          <h1>Security Analyser</h1>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary" @click=${this.reset}>↺ Nova Análise</button>
+            <button class="btn" @click=${this.downloadReport}>📄 Baixar PDF</button>
+          </div>
+        </div>
+      </header>
 
-      <div class="results-grid">
-        <div>
-          <h3 style="color: #2d3748; margin-bottom: 1rem;">Componentes Detectados</h3>
-          <div>
-            ${this.result?.detections.map(d => html`
-              <span class="detection-tag">${d.class_name} ${Math.round(d.confidence * 100)}%</span>
-            `)}
+      <div class="container">
+        <div class="dashboard-grid">
+          
+          <!-- Left Panel: Image & Summary -->
+          <div class="side-panel">
+            <div class="card" style="padding: 0; overflow: hidden; border: none;">
+               ${this.imageUrl ? html`<img src=${this.imageUrl} class="preview-image" alt="Analyzed Diagram" />` : ''}
+            </div>
+
+            <div class="stat-card">
+              <span class="section-title">Componentes Detectados</span>
+              <div class="tags-container">
+                ${this.result?.detections.map(d => html`
+                  <span class="detection-tag">
+                    <span style="opacity: 0.7;">📦</span> ${d.class_name} <span style="font-size: 0.75rem; opacity: 0.7;">${Math.round(d.confidence * 100)}%</span>
+                  </span>
+                `)}
+              </div>
+            </div>
+
+
           </div>
 
-          <h3 style="color: #2d3748; margin-bottom: 1rem; margin-top: 2rem;">Avaliação de Segurança</h3>
-          ${this.result?.flaws.length ? 
-            html`${this.result.flaws.map(f => html`<div class="flaw-item">${f}</div>`)}` :
-            html`<div style="color: #38a169; padding: 1rem; background: #f0fff4; border-radius: 8px;">✅ Nenhuma falha óbvia detectada.</div>`
-          }
-        </div>
+          <!-- Right Panel: Detailed Reports -->
+          <div class="main-panel">
+            <h2 style="font-size: 1.25rem; margin-top: 0;">Análise de Segurança</h2>
+            
+            <!-- RAG AI Insight -->
+            ${this.result?.rag_analysis ? html`
+              <div class="rag-box">
+                <div class="rag-header">
+                  <span>🤖 Relatório de Segurança (IA)</span>
+                </div>
+                <div class="rag-content">${this.result.rag_analysis}</div>
+              </div>
+            ` : html`<p style="color: #718096; font-style: italic;">Nenhuma análise gerada.</p>`}
 
-        <div>
-          ${this.renderReportSection("Modelo de Ameaças STRIDE", this.result?.stride_report)}
-          ${this.renderReportSection("Análise MITRE ATT&CK", this.result?.mitre_report)}
-          ${this.renderReportSection("Análise OWASP Top 10", this.result?.owasp_report)}
+          
+          </div>
         </div>
       </div>
     `;

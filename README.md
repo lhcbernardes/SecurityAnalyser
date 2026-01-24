@@ -1,6 +1,6 @@
 # Security Analyser
 
-Bem-vindo ao **Security Analyser**, uma ferramenta de análise de segurança automatizada para arquiteturas de sistemas. Este projeto utiliza Inteligência Artificial para identificar componentes em diagramas de arquitetura e avaliá-los contra modelos de ameaças conhecidos, como **STRIDE**, **MITRE ATT&CK** e **OWASP Top 10**.
+Bem-vindo ao **Security Analyser**, uma ferramenta de análise de segurança automatizada para arquiteturas de sistemas. Este projeto utiliza Inteligência Artificial e **RAG (Retrieval-Augmented Generation)** para identificar componentes em diagramas de arquitetura e avaliá-los contra modelos de ameaças conhecidos (STRIDE, MITRE, OWASP) usando uma base de conhecimento contextual.
 
 ## 📋 Pré-requisitos
 
@@ -15,7 +15,7 @@ Siga os passos abaixo para configurar e rodar o projeto localmente.
 
 ### 1. Backend (Python/FastAPI)
 
-O backend é responsável pelo processamento da imagem, detecção de objetos e lógica de análise de segurança.
+O backend é responsável pela detecção de objetos via YOLO e pela análise de segurança via RAG (GPT4All + LangChain).
 
 1.  Navegue até a pasta do backend:
     ```bash
@@ -30,18 +30,25 @@ O backend é responsável pelo processamento da imagem, detecção de objetos e 
 
 3.  Instale as dependências:
     ```bash
-    pip install -r requirements.txt
+    ./venv/bin/pip install -r requirements.txt
     ```
 
-4.  Inicie o servidor:
+4.  **Configure o RAG (Base de Conhecimento)**:
+    Execute o script de ingestão para criar o banco de dados vetorial a partir dos documentos de segurança:
     ```bash
-    uvicorn main:app --reload
+    ./venv/bin/python ingest.py
+    ```
+
+5.  Inicie o servidor:
+    ```bash
+    ./venv/bin/python main.py
     ```
     O backend estará rodando em `http://localhost:8000`.
+    *Nota: Na primeira execução, o download do modelo LLM (aprox. 4GB) será realizado automaticamente.*
 
 ### 2. Frontend (Vite/Lit)
 
-O frontend fornece a interface para upload do diagrama e visualização dos relatórios.
+O frontend fornece a interface para upload do diagrama e visualização dos relatórios gerados pela IA.
 
 1.  Abra um novo terminal e navegue até a pasta do frontend:
     ```bash
@@ -57,7 +64,7 @@ O frontend fornece a interface para upload do diagrama e visualização dos rela
     ```bash
     npm run dev
     ```
-    O frontend estará acessível (geralmente) em `http://localhost:5173`.
+    O frontend estará acessível em `http://localhost:5173`.
 
 ---
 
@@ -65,25 +72,25 @@ O frontend fornece a interface para upload do diagrama e visualização dos rela
 
 1.  Abra o frontend no navegador.
 2.  Clique na área de upload ou arraste uma imagem (PNG/JPG) do seu diagrama de arquitetura AWS/Cloud.
-3.  Aguarde o processamento.
-4.  Visualize os resultados na tela:
-    -   **Componentes Detectados**: Lista de ícones identificados (e.g., S3, EC2, WAF).
-    -   **Avaliação de Segurança**: Falhas diretas baseadas na combinação de componentes.
-    -   **Relatórios Detalhados**: Seções expansíveis para STRIDE, MITRE e OWASP.
-5.  Clique no botão **"📄 Baixar Relatório PDF"** para obter um documento formal com todos os achados.
+3.  Aguarde o processamento (Detecção + Geração de Análise via LLM).
+4.  Visualize os resultados:
+    -   **Componentes Detectados**: Lista de ícones identificados.
+    -   **Análise Contextual (RAG AI)**: Uma análise detalhada gerada pela IA, cobrindo riscos STRIDE, MITRE ATT&CK e OWASP Top 10 baseada no contexto do diagrama.
+5.  Clique no botão **"📄 Baixar Relatório PDF"** para obter um documento formal.
 
 ## 📁 Estrutura do Projeto
 
--   `backend/`: Código fonte da API e lógica de IA.
-    -   `main.py`: Ponto de entrada da API.
-    -   `detector.py`: Wrapper para o modelo YOLO.
-    -   `logic.py`: Regras de análise (STRIDE, MITRE, OWASP).
-    -   `report_generator.py`: Gerador de PDF.
--   `frontend/`: Código fonte da interface web.
-    -   `src/analysis-app.ts`: Componente principal da aplicação.
+- `backend/`: Código fonte da API e engine RAG.
+  - `main.py`: API FastAPI e endpoints.
+  - `detector.py`: Detecção de objetos com YOLOv3.
+  - `rag_engine.py`: Engine de RAG usando LangChain e GPT4All.
+  - `ingest.py`: Script para popular o banco vetorial (ChromaDB).
+  - `report_generator.py`: Gerador de PDF.
+  -   `db/`: Persistência do banco vetorial (gerado pelo ingest.py).
+- `frontend/`: Código fonte da interface web (Lit/TypeScript).
 
 ---
 
 ## ⚠️ Nota
 
-Esta ferramenta utiliza modelos de detecção de objetos que podem não ser 100% precisos. Sempre valide as descobertas manualmente.
+Esta ferramenta utiliza modelos de IA Generativa Local (GPT4All). A precisão da análise depende da qualidade da detecção de objetos e da base de conhecimento indexada. Sempre valide as descobertas manualmente.

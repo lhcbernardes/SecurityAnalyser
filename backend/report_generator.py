@@ -80,6 +80,18 @@ def generate_pdf_report(analysis_result):
     
     pdf.ln(5)
 
+    # 0. Uploaded Image
+    image_path = analysis_result.get('image_path')
+    if image_path:
+        try:
+            # Center image, keep aspect ratio, max width 170mm
+            pdf.image(image_path, x=20, w=170) 
+            pdf.ln(10)
+        except Exception as e:
+            print(f"Error adding image to PDF: {e}")
+            pdf.cell(0, 10, pdf.sanitize_text("(Imagem não disponível)"), 0, 1)
+            pdf.ln(5)
+
     # 1. Executive Summary / General Flaws
     pdf.chapter_title("Sumário Executivo e Falhas Gerais")
     flaws = analysis_result.get('flaws', [])
@@ -88,38 +100,19 @@ def generate_pdf_report(analysis_result):
     else:
         pdf.chapter_body("Nenhuma falha crítica óbvia detectada na análise inicial.")
 
-    # 2. STRIDE
-    pdf.chapter_title("Análise STRIDE")
-    stride = analysis_result.get('stride_report', {})
-    has_stride = False
-    for category, risks in stride.items():
-        if risks:
-            pdf.risk_category(category, risks)
-            has_stride = True
-    if not has_stride:
-        pdf.chapter_body("Nenhuma ameaça STRIDE detectada.")
+    # 2. RAG Analysis (Contextual Logic) is now the MAIN report
+    rag_text = analysis_result.get('rag_analysis')
+    if rag_text and "unavailable" not in rag_text:
+        pdf.chapter_title("Relatório Detalhado de Segurança (IA)")
+        pdf.set_font('Arial', '', 11)
+        # RAG output is markdown-like, simple print for now
+        pdf.multi_cell(0, 6, pdf.sanitize_text(rag_text))
+    else:
+        pdf.chapter_body("Análise detalhada indisponível ou falha na conexão com a IA.")
+    
+    pdf.ln(5)
 
-    # 3. MITRE
-    pdf.chapter_title("Análise MITRE ATT&CK")
-    mitre = analysis_result.get('mitre_report', {})
-    has_mitre = False
-    for category, risks in mitre.items():
-        if risks:
-            pdf.risk_category(category, risks)
-            has_mitre = True
-    if not has_mitre:
-        pdf.chapter_body("Nenhuma técnica MITRE detectada.")
 
-    # 4. OWASP
-    pdf.chapter_title("Análise OWASP Top 10")
-    owasp = analysis_result.get('owasp_report', {})
-    has_owasp = False
-    for category, risks in owasp.items():
-        if risks:
-            pdf.risk_category(category, risks)
-            has_owasp = True
-    if not has_owasp:
-        pdf.chapter_body("Nenhuma vulnerabilidade OWASP detectada.")
 
     # Footer Disclaimer
     pdf.ln(10)
