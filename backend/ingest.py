@@ -1,86 +1,97 @@
 import os
+import shutil
 from dotenv import load_dotenv
-
-load_dotenv()
-
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
-# Paths
+load_dotenv()
+
+# Configurações de Caminho
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-KB_DIR = os.path.join(BASE_DIR, "knowledge_base")
+# Adjusted to match existing folder name 'knowledge_base' instead of 'documentos_seguranca'
+PDF_DIR = os.path.join(BASE_DIR, "knowledge_base") 
 DB_DIR = os.path.join(BASE_DIR, "db")
 
-def ingest_documents():
-    if not os.path.exists(KB_DIR):
-        print(f"Error: Knowledge Base directory not found at {KB_DIR}")
+def classify_chunk(text: str) -> str:
+    """Classifica o chunk baseado em palavras-chave técnicas"""
+    text = text.lower()
+    if any(w in text for w in ['ec2', 'lambda', 'fargate', 'compute', 'cpu', 'instance', 'serverless']):
+        return "Compute"
+    if any(w in text for w in ['rds', 's3', 'efs', 'ebs', 'database', 'sql', 'storage', 'solr']):
+        return "Storage_Data"
+    if any(w in text for w in ['waf', 'shield', 'cloudfront', 'alb', 'firewall', 'gateway']):
+        return "Edge_Security"
+    if any(w in text for w in ['iam', 'permission', 'role', 'auth', 'cognito', 'kms']):
+        return "Identity"
+    return "General"
+
+def reindex_knowledge_base():
+    # 1. Configurar Embeddings para o M4 Pro (MPS)
+    print("Iniciando Embeddings no Metal (MPS)...")
+    # Note: If not on Mac Silicon, 'mps' might fail or just default to cpu depending on library version. 
+    # But specifically requested for M4 Pro.
+    try:
+        embeddings = HuggingFaceEmbeddings(
+            model_name="all-MiniLM-L6-v2",
+            model_kwargs={'device': 'mps'}
+        )
+    except Exception as e:
+        print(f"Failed to use MPS, falling back to CPU: {e}")
+        embeddings = HuggingFaceEmbeddings(
+            model_name="all-MiniLM-L6-v2"
+        )
+
+    # 2. Carregar e Processar PDFs + Markdown/Text
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
+    all_docs = []
+
+    if not os.path.exists(PDF_DIR):
+        print(f"Directory not found: {PDF_DIR}")
         return
 
-    documents = []
-    
-    # Iterate over all files in the KB directory
-    print(f"Scanning {KB_DIR} for documents...")
-    for filename in os.listdir(KB_DIR):
-        file_path = os.path.join(KB_DIR, filename)
+    for file in os.listdir(PDF_DIR):
+        file_path = os.path.join(PDF_DIR, file)
         
-        if filename.endswith(".md") or filename.endswith(".txt"):
-            print(f"Loading {filename}...")
-            # For markdown, we can just treat it as text
+        docs_from_file = []
+        if file.endswith(".pdf"):
+            print(f"Processando: {file}...")
             try:
-                with open(file_path, "r", encoding="utf-8") as f:
-                    text = f.read()
-                    # We create a Document object manually if not using a specific loader
-                    # or use LangChain's TextLoader/UnstructuredMarkdownLoader
-                    from langchain.schema import Document
-                    doc = Document(page_content=text, metadata={"source": filename})
-                    documents.append(doc)
+                loader = PyPDFLoader(file_path)
+                docs_from_file = loader.load()
             except Exception as e:
-                print(f"Failed to load {filename}: {e}")
-        
-        elif filename.endswith(".pdf"):
-             print(f"Loading PDF {filename}...")
+                print(f"Error loading PDF {file}: {e}")
+
+        elif file.endswith(".md") or file.endswith(".txt"):
+             print(f"Processando: {file}...")
              try:
-                 loader = PyPDFLoader(file_path)
-                 documents.extend(loader.load())
+                 with open(file_path, 'r', encoding='utf-8') as f:
+                     from langchain.schema import Document
+                     docs_from_file = [Document(page_content=f.read(), metadata={"source": file})]
              except Exception as e:
-                 print(f"Failed to load PDF {filename}: {e}")
-
-    if not documents:
-        print("No documents found to ingest.")
-        return
-
-    print(f"Loaded {len(documents)} source documents.")
-
-    print("Splitting text...")
-    # Improved chunking for RAG
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000, 
-        chunk_overlap=200,
-        separators=["\n\n", "\n", " ", ""]
-    )
-    chunks = text_splitter.split_documents(documents)
-    print(f"Created {len(chunks)} text chunks.")
-
-    print("Creating Vector Store (using Local HuggingFace Embeddings)...")
-    # Using 'all-MiniLM-L6-v2' which is small and fast suitable for local use
-    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-    
-    # We create a persistent Chroma vector store. 
-    # Note: If we want to fully reset the DB, we might want to delete the directory first
-    # but Chroma handle updates reasonably well. For a clean slate:
-    import shutil
-    if os.path.exists(DB_DIR):
-        print("\nClearing existing database for fresh ingestion...")
-        shutil.rmtree(DB_DIR)
+                 print(f"Error loading text file {file}: {e}")
         
-    vector_store = Chroma.from_documents(
-        documents=chunks,
+        if docs_from_file:
+            chunks = text_splitter.split_documents(docs_from_file)
+            for chunk in chunks:
+                # Adiciona a categoria aos metadados do chunk
+                chunk.metadata["category"] = classify_chunk(chunk.page_content)
+                chunk.metadata["source"] = file
+                all_docs.append(chunk)
+
+    # 3. Criar/Atualizar o Banco Vetorial
+    if os.path.exists(DB_DIR):
+        print("Clearing existing DB...")
+        shutil.rmtree(DB_DIR)
+
+    print(f"Indexando {len(all_docs)} chunks no ChromaDB...")
+    vector_db = Chroma.from_documents(
+        documents=all_docs,
         embedding=embeddings,
         persist_directory=DB_DIR
     )
-    print(f"Vector store successfully created at {DB_DIR}")
+    print("✅ Base de conhecimento atualizada com sucesso!")
 
 if __name__ == "__main__":
-    ingest_documents()
+    reindex_knowledge_base()

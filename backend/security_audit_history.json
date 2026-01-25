@@ -1,0 +1,167 @@
+[
+    {
+        "timestamp": "2026-01-25T17:21:23.337506",
+        "components": [
+            "EC2 Instance",
+            "RDS (Database)"
+        ],
+        "summary": "1. Identifique todos os componentes do 'INVENTÁRIO IDENTIFICADO'.\n        2. Analise cada componente com base na 'MÉTODOS DE ATaque' e 'IMPACTOS' da STRIDE.\n        3. Crie um relatório detalhado, incluindo:\n        - Componentes identificados\n        - Riscos identificados (com base em STRIDE)\n        - Ações recomendadas para cada risco\n        - Justificativa de cada ação\n\n        PREPARE-SE PARA SER QUESTIONADO SOBRE:\n        1. O inventário identificado e suas respectivas vulnerabilidades.\n..."
+    },
+    {
+        "timestamp": "2026-01-25T17:30:34.183381",
+        "components": [
+            "EC2 Instance",
+            "RDS (Database)"
+        ],
+        "summary": "1. Identifique todos os componentes do 'INVENTÁRIO IDENTIFICADO'.\n        2. Analise cada componente com base na 'MÉTODOS DE ATaque' e 'IMPACTOS' da STRIDE.\n        3. Crie um relatório detalhado, incluindo:\n        - Componentes identificados\n        - Riscos identificados (com base em STRIDE)\n        - Ações recomendadas para cada risco\n        - Justificativa de cada ação\n\n        Exemplo de RELATÓRIO DE AUDITORIA:\n        1. Componentes Identificados: EC2 Instance, RDS (Database)\n        2. ..."
+    },
+    {
+        "timestamp": "2026-01-25T17:34:30.462470",
+        "components": [
+            "EC2 Instance",
+            "RDS (Database)"
+        ],
+        "summary": "1. Identifique todos os componentes do 'INVENTÁRIO IDENTIFICADO'.\n        2. Analise cada componente com base na 'MÉTODOS DE ATaque' e 'IMPACTOS' da STRIDE.\n        3. Crie um relatório detalhado, incluindo:\n        - Componentes identificados\n        - Riscos identificados (com base em STRIDE)\n        - Ações recomendadas para cada risco\n        - Justificativa de cada ação\n\n        Exemplo de RELATÓRIO DE AUDITORIA:\n        1. Componentes Identificados: EC2 Instance, RDS (Database)\n        2. ..."
+    },
+    {
+        "timestamp": "2026-01-25T17:37:34.536763",
+        "components": [
+            "EC2 Instance",
+            "RDS (Database)"
+        ],
+        "summary": "1. Identifique todos os componentes do 'INVENTÁRIO IDENTIFICADO'.\n        2. Analise cada componente com base na 'MÉTODOS DE ATaque' e 'IMPACTOS' da STRIDE.\n        3. Crie um relatório detalhado, incluindo:\n        - Componentes identificados\n        - Riscos identificados (com base em STRIDE)\n        - Ações recomendadas para cada risco\n        - Justificativa de cada ação\n\n        Exemplo de RELATÓRIO DE AUDITORIA:\n        1. Componentes Identificados: EC2 Instance, RDS (Database)\n        2. ..."
+    },
+    {
+        "timestamp": "2026-01-25T17:41:37.363580",
+        "location_context": "Recife, PE",
+        "components": [
+            "RDS (DATABASE)",
+            "EC2 INSTANCE"
+        ],
+        "analysis_summary": " ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n  2. COMPONENTE: EC2 INSTANCE (INSTÂNCIA)\n- RISCO IDENTIFICADO: ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n- RISCO IDENTIFICADO: INTEGRIDADE/INTEGRITY VIOLATION\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio"
+    },
+    {
+        "timestamp": "2026-01-25T17:45:58.683877",
+        "location_context": "Recife, PE",
+        "components": [
+            "RDS (DATABASE)",
+            "EC2 INSTANCE"
+        ],
+        "analysis_summary": " ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n  2. COMPONENTE: EC2 INSTANCE (INSTÂNCIA)\n- RISCO IDENTIFICADO: ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n- RISCO IDENTIFICADO: INTEGRIDADE/INTEGRITY VIOLATION\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio"
+    },
+    {
+        "timestamp": "2026-01-25T17:51:52.402146",
+        "location_context": "Recife, PE",
+        "components": [
+            "RDS (DATABASE)",
+            "EC2 INSTANCE"
+        ],
+        "analysis_summary": " ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n  2. COMPONENTE: EC2 INSTANCE (INSTÂNCIA)\n- RISCO IDENTIFICADO: ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio a Alto\n  - CONTROLES DE SEGURANÇA: Use VPC, Subnets e Security Groups para isolamento de recursos.\n- RISCO IDENTIFICADO: INTEGRIDADE/INTEGRITY VIOLATION\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO NO SISTEMA: Médio"
+    },
+    {
+        "timestamp": "2026-01-25T17:57:12.411620",
+        "location_context": "Recife, PE",
+        "components": [
+            {
+                "class_name": "RDS (DATABASE)",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            },
+            {
+                "class_name": "EC2 INSTANCE",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            }
+        ],
+        "analysis_summary": " ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO: Baixo\n  - CONTROLES: Use VPC, Subnets e Security Groups to isolate the database and control access.\n\n2. COMPONENTE: EC2 INSTANCE (APLICATIVOS)\n+- RISCO IDENTIFICADO: ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO: Baixo\n  - CONTROLES: Use VPC, Subnets e Security Groups to isolate the instances and control access.\n\n3. COMPONENTE: EC2 INSTANCE (LOAD BALANCER)\n+- RISCO IDENTIFICADO: ACESSO NEGACIONAL/DENY OF SERVICE\n  - POTÊNCIA DO ATACANTE: Alto\n  - IMPACTO: Baixo\n  - CONTROLES"
+    },
+    {
+        "timestamp": "2026-01-25T18:00:21.175131",
+        "location_context": "Recife, PE",
+        "components": [
+            {
+                "class_name": "EC2 INSTANCE",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            }
+        ],
+        "analysis_summary": " Falsificação de URLs assinadas em ante mão\n  - DESCRIÇÃO DO CENÁRIO: Um atacante obtém uma URL assinada em ante mão, que é usado para acessar recursos protegidos.\n  - IMPACTOS POTENTIAIS: Acesso não autorizado a dados confidenciais e recursos da AWS.\n  - CONTROLES DE MITIGAÇÃO: Implemente políticas de assinatura URLs com base em tempo para garantir que apenas os usuários autenticados tenham acesso às URLs assinadas.\n\n2. COMPONENTE: EC2 INSTANCE\n+- RISCO IDENTIFICADO: Exploração de políticas de confiança cruzada entre contas\n  - DESCRIÇÃO DO CENÁRIO: Um atacante aproveita uma política de confiança cruzada excessivamente ampla na IAM, permitindo acesso não autorizado a recursos em outras contas.\n  - IMPACTOS POT"
+    },
+    {
+        "timestamp": "2026-01-25T18:19:18.673727",
+        "cloud_provider": "Azure",
+        "location": "Recife, PE",
+        "inventory": [
+            {
+                "class_name": "MICROSOFT ENTRA ID",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            },
+            {
+                "class_name": "AZURE LOGIC APPS",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            }
+        ],
+        "analysis_summary": " Falta configuração adequada para proteger dados sensíveis e limitar acesso.\n2. COMPONENTE: AZURE LOGIC APPS\n+- RISCO IDENTIFICADO: Exposição de Telnet, um protocolo remoto considerado inadequado para uso na internet hoje.\n3. COMPONENTE: POWER APPs PORTALS\n+- RISCO IDENTIFICADO: Falta configuração adequada para proteger dados sensíveis e limitar acesso.\n4. COMPONENTE: API REQUEST GET /dm/user _ updates.json?conversation _id=1234567&cursor=GRlFp7LCUAAAA\n+- RISCO IDENTIFICADO: Falta restrição na informação armazenada no cache, resultando em exposição de conversas privadas.\n5. COMPONENTE: APLICAÇÕES ONLINE COM FLOWS DE NEGÓCIOS EXPOSIVOS\n+- RISCO IDENTIFICADO: Fal"
+    },
+    {
+        "timestamp": "2026-01-25T18:34:09.456599",
+        "cloud_provider": "Azure",
+        "inventory": [
+            {
+                "class_name": "Azure Entra ID",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            },
+            {
+                "class_name": "Azure Logic Apps",
+                "confidence": 0.95,
+                "box": [
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                "class_id": -1
+            }
+        ],
+        "result": " URLs Assinadas sem S3\n2. COMPONENTE: Azure Logic Apps\n+- RISCO IDENTIFICADO: URLs Assinadas com S3\n\n---\n\nAUDITORIA AZURE - RECIFE/PE\n---\nINVENTÁRIO REAL: Azure Entra ID, Azure Logic Apps\nBASE CONHECIMENTO: 23 Shitrit, Lidor Ben. How Orca Found Server-Side Request Forgery (SSRF) Vulnerabilities in Four Different Azure Services. Orca Security Blog. Web Page. 17 Jan 2023.\nSecurity Misconfiguration includes setting up applications with vulnerable default configurations, allowing overly permissive access to sensitive functions and data, and publicly revealing application information through detailed error messages. As American Airlines and Microsoft, and state government, such as those of Indiana and Maryland, exposed 38 million records to potential compromise across the Power Apps portals. In 2022, a vulnerability management firm discovered that 12,000 cloud instances hosted on Amazon Web Services and 10,500 hosted on Azure"
+    }
+]

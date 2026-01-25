@@ -1,92 +1,99 @@
 import os
-import json
-from dotenv import load_dotenv
-
-load_dotenv()
-
 from typing import List, Dict
+import easyocr
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.llms import GPT4All
 from langchain_chroma import Chroma
-from langchain.chains import RetrievalQA
-from langchain.prompts import PromptTemplate
+from detector import YOLODetector
 
-class RAGEngine:
-    def __init__(self):
+class SecurityAnalyzer:
+    def __init__(self, detector: YOLODetector):
         self.base_dir = os.path.dirname(os.path.abspath(__file__))
         self.db_dir = os.path.join(self.base_dir, "db")
-        self.models_dir = os.path.join(self.base_dir, "models")
-        os.makedirs(self.models_dir, exist_ok=True)
         
-        # Local Embeddings
-        print("Loading Local Embeddings (all-MiniLM-L6-v2)...")
-        self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+        # Otimização Metal (MPS) para o chip M4 Pro
+        self.embeddings = HuggingFaceEmbeddings(
+            model_name="all-MiniLM-L6-v2",
+            model_kwargs={'device': 'mps'} 
+        )
         self.vector_store = Chroma(persist_directory=self.db_dir, embedding_function=self.embeddings)
-        self.retriever = self.vector_store.as_retriever(search_kwargs={"k": 5})
-        
-        # Local LLM (GPT4All)
-        # Using a model that is balanced (often "mistral-7b-openorca.Q4_0.gguf" or "snoozy")
-        # GPT4All will auto-download if not present
-        print("Loading Local LLM (GPT4All)...")
-        self.llm = GPT4All(
-            model="mistral-7b-openorca.Q4_0.gguf", # This is a good default for RAG
-            # path=self.models_dir # Optional: customize download path
-        )
-        
-        # Define a prompt for security analysis
-        template = """
-        Use the following pieces of context to analyze the security architecture described in the question.
-        The input is a list of detected components in a system architecture diagram.
-        
-        Context: {context}
-        
-        Question: {question}
-        
-        Provide a comprehensive security analysis. You MUST structure your response using the full STRIDE model and other frameworks as follows:
+        self.llm = GPT4All(model="mistral-7b-openorca.Q4_0.gguf")
+        self.detector = detector
 
-        ### 1. STRIDE Analysis (Mandatory: Cover ALL 6 categories)
-        *   **Spoofing:** Identify risks of impersonation (e.g., weak authentication, pre-signed URLs).
-        *   **Tampering:** Risks of code/data modification (e.g., Code injection, IaC tampering).
-        *   **Repudiation:** CRITICAL - Analyze availability of logs (CloudTrail, CloudWatch). Can an attacker delete logs?
-        *   **Information Disclosure:** Check for data leaks (Public S3 Buckets, unencrypted EBS, Internet Gateway exposure).
-        *   **Denial of Service (DoS):** Resource exhaustion risks (Lambda, API Gateway, auto-scaling abuse).
-        *   **Elevation of Privilege:** IAM Role risks, potential Container Escapes (if EKS/ECS is implied), or over-privileged policies.
+    def get_inventory_from_image(self, image_bytes) -> List[Dict]:
+        """Identifica componentes isolando AWS de Azure (Figura 2)."""
+        reader = easyocr.Reader(['en', 'pt'], gpu=True) 
+        ocr_text = " ".join(reader.readtext(image_bytes, detail=0)).lower()
 
-        ### 2. MITRE ATT&CK & OWASP
-        *   Map identified risks to specific MITRE tactics (e.g., T1078 Valid Accounts, T1485 Data Destruction).
-        *   Mention relevant OWASP Top 10 categories (e.g., A05:2021 Security Misconfiguration).
+        final_inventory = []
+        def make_obj(name, conf):
+            return {"class_name": name, "confidence": conf, "box": [0,0,0,0], "class_id": -1}
 
-        ### 3. Critical Recommendations
-        *   Provide specific AWS-focused remediation steps (e.g., "Enable MFA", "Restrict Security Groups").
+        # Dicionário Multi-Cloud Exclusivo
+        aws_map = {'rds': 'AWS RDS', 's3': 'AWS S3', 'ec2': 'AWS EC2', 'efs': 'AWS EFS'}
+        azure_map = {'entra': 'Azure Entra ID', 'apim': 'Azure API Mgmt', 'logic': 'Azure Logic Apps'}
 
-        Format the output as a clear, structured markdown response.
-        """
-        self.prompt = PromptTemplate(
-            template=template, 
-            input_variables=["context", "question"]
-        )
+        # Prioriza Azure se houver termos Microsoft (Figura 2)
+        is_azure = any(x in ocr_text for x in ['azure', 'microsoft', 'entra', 'logic'])
         
-        self.qa_chain = RetrievalQA.from_chain_type(
-            llm=self.llm,
-            chain_type="stuff",
-            retriever=self.retriever,
-            chain_type_kwargs={"prompt": self.prompt}
-        )
+        for key, name in (azure_map.items() if is_azure else aws_map.items()):
+            if key in ocr_text:
+                final_inventory.append(make_obj(name, 0.95))
 
-    def analyze(self, detections: List[Dict]) -> str:
-        # 1. Convert detections to a descriptive string query
-        component_counts = {}
-        for d in detections:
-            name = d['class_name']
-            component_counts[name] = component_counts.get(name, 0) + 1
-            
-        description = ", ".join([f"{count}x {name}" for name, count in component_counts.items()])
-        query = f"Analyze the security risks for a system with the following components: {description}."
+        # Regra SEI: EFS mata S3
+        if "sei" in ocr_text and any("EFS" in i['class_name'] for i in final_inventory):
+            final_inventory = [i for i in final_inventory if "S3" not in i['class_name']]
+
+        return final_inventory
+
+    def sanitize_context(self, context: str, inventory: List[str]) -> str:
+        """Remoção agressiva de riscos 'órfãos' (sem componente no inventário)."""
+        paragraphs = context.split('\n\n')
+        sanitized = []
         
-        try:
-            print(f"RAG Query: {query}")
-            result = self.qa_chain.invoke({"query": query})
-            return result.get("result", "No analysis generated.")
-        except Exception as e:
-            print(f"RAG Error: {e}")
-            return f"Error during RAG analysis: {str(e)}"
+        # Matriz de Relação Obrigatória: Risco -> Componente
+        mapping = {
+            'pre-signed': 's3',
+            'urls assinadas': 's3',
+            'cross-account': 'iam',
+            'token theft': 'entra',
+            'mfa bypass': 'entra'
+        }
+        
+        inv_str = " ".join(inventory).lower()
+        for p in paragraphs:
+            keep = True
+            for risk_key, component_key in mapping.items():
+                # Se o parágrafo fala do risco X, mas o componente Y não existe, descarte
+                if risk_key in p.lower() and component_key not in inv_str:
+                    keep = False
+                    break
+            if keep: sanitized.append(p)
+        return "\n\n".join(sanitized)
+
+    def final_analysis(self, image_bytes) -> str:
+        inventory_objs = self.get_inventory_from_image(image_bytes)
+        inventory_names = [item['class_name'] for item in inventory_objs]
+        if not inventory_names: return "Nenhum componente detectado."
+
+        # RAG isolado por provedor
+        provider = "Azure" if "Azure" in inventory_names[0] else "AWS"
+        raw_context = self.vector_store.similarity_search(f"Riscos {provider}: {inventory_names}", k=3)
+        context_text = "\n".join([d.page_content for d in raw_context])
+        clean_context = self.sanitize_context(context_text, inventory_names)
+        
+        prompt = f"""AUDITORIA {provider.upper()} - RECIFE/PE
+---
+INVENTÁRIO REAL: {", ".join(inventory_names)}
+BASE CONHECIMENTO: {clean_context}
+
+### TAREFA:
+Gere um relatório STRIDE. 
+REGRA CRÍTICA: Se o risco for de 'URLs Assinadas' e não houver 'S3', IGNORE. 
+Foque em riscos reais de {inventory_names[0]}.
+
+RELATÓRIO:
+1. COMPONENTE: {inventory_names[0]}
++- RISCO IDENTIFICADO:"""
+        
+        return self.llm.invoke(prompt)

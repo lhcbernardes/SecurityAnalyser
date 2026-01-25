@@ -11,7 +11,10 @@ langchain-chroma
 chromadb
 sentence-transformers
 gpt4all
-
 pypdf
 tiktoken
-
+easyocr
+streamlit
+pandas
+plotly
+openpyxl
